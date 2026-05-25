@@ -21,26 +21,25 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final List<String> allowedPersonIds; // Seznam načtený v paměti
+    private final List<String> allowedPersonIds; // Seznam povolenych uzivatelu
     private final String FILE_PATH = "dataPersonId.txt";
 
-    // Konstruktor: Tady se všechno připraví při startu aplikace
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.allowedPersonIds = loadPersonIdsFromFile(); // Načteme soubor hned na začátku
+        this.allowedPersonIds = loadPersonIdsFromFile(); // Nacteni povolenych uzivatelu ze souboru
     }
 
-    // 1. Vytvoření nového uživatele
+    // 1. Vytvoreni noveho uzivatele
     @Transactional
     public User saveUser(UserCreateDto userDto) {
         // Kontrola povoleného ID, hledáme v seznamu v paměti
         if (!allowedPersonIds.contains(userDto.getPersonId())) {
-            throw new RuntimeException("Chyba: ID " + userDto.getPersonId() + " není v seznamu povolených!");
+            throw new RuntimeException("Chyba: ID " + userDto.getPersonId() + " nepovolený uživatel.");
         }
 
         // Kontrola duplicity v DB
         if (userRepository.existsByPersonId(userDto.getPersonId())) {
-            throw new RuntimeException("Chyba: ID " + userDto.getPersonId() + " je již obsazené!");
+            throw new RuntimeException("Chyba: ID " + userDto.getPersonId() + " již existuje.");
         }
 
         User user = new User();
@@ -51,7 +50,7 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    // 2. Úprava dat (PUT)
+    // 2. Update dat (PUT)
     @Transactional
     public User updateUser(UserShortDto userDto) {
         User user = userRepository.findById(userDto.getId())
@@ -63,7 +62,7 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    // 3. Metoda pro načtení souboru, volá se jen jednou)
+    // 3. Metoda pro nacteni souboru
     private List<String> loadPersonIdsFromFile() {
         try {
             ClassPathResource resource = new ClassPathResource(FILE_PATH);
@@ -75,19 +74,18 @@ public class UserService {
                         .collect(Collectors.toList());
             }
         } catch (Exception e) {
-            // Pokud se soubor nepodaří načíst při startu, aplikace by raději neměla ani běžet
-            throw new IllegalStateException("Chyba: Nepodařilo se načíst seznam povolených Person ID!");
+            // V pripade chyby pri nacitani souboru se aplikace ukonci
+            throw new IllegalStateException("Chyba: Nepodařilo se načíst seznam povolených uživatelů.");
         }
     }
 
-
-    // 4. Informace o všech uzivatelich,  detailní rozšířené
+    // 4. Informace o vsech uzivatelich rozsirene
     public List<User> getAllUsersDetailed() {
         return userRepository.findAll();
     }
 
 
-    // 5. Informace o všech uzivatelich, pouziju zkraceni ShortDTO
+    // 5. Informace o vsech uzivatelich zkracene
     public List<UserShortDto> getAllUsersBasic() {
         List<User> users = userRepository.findAll();
         List<UserShortDto> shortUsers = new ArrayList<>();
@@ -107,7 +105,7 @@ public class UserService {
         }
     }
 
-    // 7. Smazat uživatele
+    // 7. Smazani uzivatele
     public void deleteUser(int id) {
         if (userRepository.existsById(id)) {
             userRepository.deleteById(id);

@@ -14,8 +14,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@SpringBootTest // Spustí aplikaci pro testování
-@Transactional   // Po každém testu odroluje změny DB, rollback
+@SpringBootTest // Spustí aplikaci pro testovani
+@Transactional   // Po kazdem testu odroluje změny v DB
 
 
 public class UserServiceTest {
@@ -27,7 +27,7 @@ public class UserServiceTest {
 
     @BeforeEach
     void setup() {
-        userDto = new UserCreateDto("Jana", "Pokusná", "jXa4g3H7oPq2");
+        userDto = new UserCreateDto("Josef", "Novák", "mY6sT1jA3cLz");
     }
 
     // --- 1. SKUPINA: POST, INSERT ---
@@ -49,7 +49,7 @@ public class UserServiceTest {
     // --- 2. SKUPINA: CHYBY (VALIDACE) ---
 
     @Test
-    @DisplayName("3. Chyba: PersonId není v povoleném souboru")
+    @DisplayName("3. Chyba: PersonId není v seznamu povolených osob")
     void testSave_InvalidPersonId() {
         userDto.setPersonId("NEZNAMY_KOD");
         assertThrows(RuntimeException.class, () -> userService.saveUser(userDto));
@@ -67,16 +67,16 @@ public class UserServiceTest {
     @DisplayName("5. Update: Úspěšná změna jména")
     void testUpdate_ChangesName() {
         User saved = userService.saveUser(userDto);
-        UserShortDto updateDto = new UserShortDto(saved.getId(), "NoveJmeno", "Pokusná");
+        UserShortDto updateDto = new UserShortDto(saved.getId(), "Pepa", "Novák");
 
         User updated = userService.updateUser(updateDto);
-        assertThat(updated.getName()).isEqualTo("NoveJmeno");
+        assertThat(updated.getName()).isEqualTo("Pepa");
     }
 
     @Test
     @DisplayName("6. Update: Chyba při neexistujícím ID")
     void testUpdate_NonExistentId() {
-        UserShortDto updateDto = new UserShortDto(999, "Jan", "Novak");
+        UserShortDto updateDto = new UserShortDto(123, "Petr", "Dvořák");
         assertThrows(RuntimeException.class, () -> userService.updateUser(updateDto));
     }
 
@@ -93,14 +93,14 @@ public class UserServiceTest {
     @Test
     @DisplayName("8. Smazání: Chyba při mazání neexistujícího ID")
     void testDelete_NonExistentId() {
-        assertThrows(RuntimeException.class, () -> userService.deleteUser(888));
+        assertThrows(RuntimeException.class, () -> userService.deleteUser(123));
     }
 
     // --- 5. SKUPINA: GET, SELECT ---
     @Test
     @DisplayName("9. Select: Chyba při hledání neexistujícího ID")
     void testGet_NonExistentId() {
-        assertThrows(RuntimeException.class, () -> userService.getUserById(777));
+        assertThrows(RuntimeException.class, () -> userService.getUserById(123));
     }
 
     @Test
