@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users") // V databázi hledej tabulku users, tabulku user nemuzu, user je klicove slovo
+@Table(name = "users") // V databázi hledej tabulku users
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
